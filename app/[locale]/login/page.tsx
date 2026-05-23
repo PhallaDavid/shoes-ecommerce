@@ -5,9 +5,9 @@ import { RegisterForm } from "@/components/register-form"
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { useParams, useSearchParams } from "next/navigation"
-import { useMemo, useState } from "react"
+import { Suspense, useMemo, useState } from "react"
 
-export default function LoginPage() {
+function LoginPageInner() {
   const params = useParams<{ locale: string }>()
   const locale = params?.locale
   const searchParams = useSearchParams()
@@ -114,5 +114,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageInner />
+    </Suspense>
   )
 }

@@ -5,9 +5,9 @@ import { RegisterForm } from "@/components/register-form"
 import { GalleryVerticalEndIcon } from "lucide-react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { useMemo, useState } from "react"
+import { Suspense, useMemo, useState } from "react"
 
-export default function LoginPage() {
+function LoginPageInner() {
   const searchParams = useSearchParams()
   const initialMode = useMemo<"login" | "register">(() => {
     return searchParams?.get("mode") === "register" ? "register" : "login"
@@ -62,5 +62,13 @@ export default function LoginPage() {
         />
       </div>
     </div>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageInner />
+    </Suspense>
   )
 }
