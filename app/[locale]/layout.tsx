@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Kantumruy_Pro } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import BottomNav from "@/components/BottomNav";
+import SiteChrome from "@/components/SiteChrome";
 import { getMessages, isLocale, locales } from "@/lib/i18n";
 
 const inter = Inter({
@@ -44,10 +42,9 @@ export default async function LocaleLayout({
       className={`${inter.variable} ${locale === "kh" ? kantumruyPro.variable : ""} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Header locale={locale} messages={messages.Header} />
-        {children}
-         <BottomNav />
-        <Footer />
+        <SiteChrome locale={locale} headerMessages={messages.Header}>
+          {children}
+        </SiteChrome>
       </body>
     </html>
   );

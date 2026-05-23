@@ -1,250 +1,193 @@
+// components/hero-banner.tsx
+
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getMessages, isLocale } from "@/lib/i18n";
 
-const featuredProducts: Array<{
-  name: string;
-  price: string;
-  image: string;
-  badgeKey: "newArrival" | "bestSeller" | "sale" | null;
-}> = [
+import Autoplay from "embla-carousel-autoplay";
+
+import {
+  Carousel,
+  CarouselApi,
+  CarouselContent,
+  CarouselItem,
+} from "@/components/ui/carousel";
+
+const categories = [
   {
-    name: "Air Max Pulse",
-    price: "$149.99",
+    label: "Skincare",
+    href: "/category/skincare",
     image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop",
-    badgeKey: "newArrival",
+      "https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?q=80&w=1200&auto=format&fit=crop",
   },
   {
-    name: "Cloud Runner Pro",
-    price: "$129.99",
+    label: "Cleansers",
+    href: "/category/cleansers",
     image:
-      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=400&h=400&fit=crop",
-    badgeKey: "bestSeller",
+      "https://images.unsplash.com/photo-1585232351009-aa87416fca90?q=80&w=1200&auto=format&fit=crop",
   },
   {
-    name: "Trail Blazer X",
-    price: "$159.99",
+    label: "Moisturizers",
+    href: "/category/moisturizers",
     image:
-      "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=400&h=400&fit=crop",
-    badgeKey: "sale",
+      "https://images.unsplash.com/photo-1585232351179-259f602cd41f?q=80&w=1200&auto=format&fit=crop",
   },
   {
-    name: "Urban Stealth",
-    price: "$139.99",
+    label: "Serums",
+    href: "/category/serums",
     image:
-      "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=400&h=400&fit=crop",
-    badgeKey: null,
+      "https://images.unsplash.com/photo-1615485925600-97237c4fc1ec?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    label: "Sunscreen",
+    href: "/category/sunscreen",
+    image:
+      "https://images.unsplash.com/photo-1585652757149-8837d676facb?q=80&w=1200&auto=format&fit=crop",
+  },
+] as const;
+
+const banners = [
+  {
+    image:
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2070&auto=format&fit=crop",
+  },
+  {
+    image:
+      "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?q=80&w=2070&auto=format&fit=crop",
+  },
+  {
+    image:
+      "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?q=80&w=2070&auto=format&fit=crop",
   },
 ];
 
-function withLocale(locale: string, href: string) {
-  if (!href.startsWith("/")) return href;
-  if (href === "/") return `/${locale}`;
-  return `/${locale}${href}`;
-}
-
-export default async function Home({
-  params,
+export default function HeroBanner({
+  locale,
 }: {
-  params: Promise<{ locale: string }>;
+  locale: string;
 }) {
-  const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+  const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(0);
 
-  const messages = await getMessages(locale);
-  const t = messages.HomePage;
+  function withLocale(href: string) {
+    if (!href.startsWith("/")) return href;
+    if (href === "/") return `/${locale}`;
+    return `/${locale}${href}`;
+  }
+
+  useEffect(() => {
+    if (!api) return;
+
+    api.on("select", () => {
+      setCurrent(api.selectedScrollSnap());
+    });
+  }, [api]);
 
   return (
-    <div className="flex-1">
-      <section className="relative overflow-hidden bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-900 text-white">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-40"></div>
-        <div className="mx-auto max-w-7xl px-6 py-24 md:py-36 relative z-10">
-          <div className="max-w-2xl">
-            <span className="inline-block rounded-full bg-white/10 backdrop-blur-sm px-4 py-1.5 text-sm font-medium text-white/90 mb-6 border border-white/10">
-              {t.newSeason}
-            </span>
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-[1.05] mb-6">
-              {t.heroTitle}
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-300">
-                {t.heroTitleAccent}
-              </span>
-            </h1>
-            <p className="text-lg md:text-xl text-zinc-300 max-w-lg mb-10 leading-relaxed">
-              {t.heroDesc}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4">
+    <section className="relative">
+      <Carousel
+        setApi={setApi}
+        opts={{
+          loop: true,
+        }}
+        plugins={[
+          Autoplay({
+            delay: 4000,
+          }),
+        ]}
+        className="w-full"
+      >
+        <CarouselContent>
+          {banners.map((banner, index) => (
+            <CarouselItem key={index}>
+              <div className="relative h-[420px] w-full overflow-hidden md:h-[520px] lg:h-[620px]">
+                <Image
+                  src={banner.image}
+                  alt="Premium Shoes"
+                  fill
+                  priority
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-black/50" />
+              </div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+
+        <div className="absolute bottom-12 left-1/2 z-20 flex -translate-x-1/2 gap-3">
+          {banners.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => api?.scrollTo(index)}
+              className={`h-2.5 rounded-full transition-all duration-300 ${
+                current === index ? "w-8 bg-white" : "w-2.5 bg-white/50"
+              }`}
+              aria-label={`Go to banner ${index + 1}`}
+            />
+          ))}
+        </div>
+      </Carousel>
+
+      {/* Category swiper */}
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+        <div className="-mt-10 relative z-10">
+          <div className="rounded-2xl border border-gray-200 bg-white/80 backdrop-blur-md supports-[backdrop-filter]:bg-white/60 shadow-sm">
+            <div className="flex items-center justify-between px-4 pt-4">
+              <h2 className="text-sm font-semibold tracking-tight text-gray-900">
+                Categories
+              </h2>
               <Link
-                href={withLocale(locale, "/products")}
-                className="inline-flex items-center justify-center rounded-full bg-white text-zinc-900 px-8 py-3.5 text-sm font-semibold hover:bg-zinc-100 transition-all hover:scale-105 active:scale-95"
+                href={withLocale("/products")}
+                className="text-xs font-medium text-gray-600 hover:text-gray-900"
               >
-                {t.shopCollection}
-                <svg
-                  className="w-4 h-4 ml-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17 8l4 4m0 0l-4 4m4-4H3"
-                  />
-                </svg>
+                View all
               </Link>
-              <Link
-                href={withLocale(locale, "/category/skincare")}
-                className="inline-flex items-center justify-center rounded-full border border-white/20 text-white/90 px-8 py-3.5 text-sm font-medium hover:bg-white/5 hover:border-white/30 transition-all"
-              >
-                {t.exploreCategories}
-              </Link>
+            </div>
+
+            <div
+              className={`
+                px-4 pb-4 pt-3
+                overflow-x-auto
+                snap-x snap-mandatory
+                scroll-px-4
+                [-ms-overflow-style:none]
+                [scrollbar-width:none]
+                [&::-webkit-scrollbar]:hidden
+              `}
+            >
+              <div className="flex gap-3">
+                {categories.map((cat) => (
+                  <Link
+                    key={cat.href}
+                    href={withLocale(cat.href)}
+                    className="snap-start"
+                  >
+                    <div className="group relative h-24 w-[190px] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                      <Image
+                        src={cat.image}
+                        alt={cat.label}
+                        fill
+                        sizes="190px"
+                        className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-black/10" />
+                      <div className="absolute inset-0 flex items-end p-3">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex rounded-lg bg-white/90 px-2.5 py-1 text-xs font-semibold text-gray-900 shadow-sm">
+                            {cat.label}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-        <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-purple-600/20 blur-[120px] pointer-events-none"></div>
-        <div className="absolute bottom-0 left-1/4 w-[300px] h-[300px] rounded-full bg-pink-600/10 blur-[100px] pointer-events-none"></div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 py-20">
-        <div className="flex items-end justify-between mb-10">
-          <div>
-            <span className="text-sm font-semibold text-purple-600 uppercase tracking-widest">
-              {t.featured}
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-zinc-900 mt-2">
-              {t.trendingNow}
-            </h2>
-          </div>
-          <Link
-            href={withLocale(locale, "/products")}
-            className="hidden sm:inline-flex items-center text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors"
-          >
-            {t.viewAll}
-            <svg
-              className="w-4 h-4 ml-1.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M17 8l4 4m0 0l-4 4m4-4H3"
-              />
-            </svg>
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          {featuredProducts.map((product) => (
-            <Link
-              key={product.name}
-              href={withLocale(locale, "/products")}
-              className="group rounded-2xl bg-white border border-zinc-100 overflow-hidden hover:shadow-xl hover:shadow-zinc-900/5 transition-all duration-300 hover:-translate-y-1"
-            >
-              <div className="aspect-square overflow-hidden bg-zinc-50 relative">
-                {product.badgeKey && (
-                  <span className="absolute top-3 left-3 z-10 rounded-full bg-black text-white text-xs font-medium px-3 py-1">
-                    {t[product.badgeKey]}
-                  </span>
-                )}
-                <Image
-                  src={product.image}
-                  alt={product.name}
-                  width={400}
-                  height={400}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </div>
-              <div className="p-4">
-                <h3 className="font-semibold text-zinc-900 text-sm md:text-base">
-                  {product.name}
-                </h3>
-                <p className="text-zinc-500 text-sm mt-0.5">{product.price}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-zinc-50 border-y border-zinc-100">
-        <div className="mx-auto max-w-7xl px-6 py-16">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                title: t.freeShipping,
-                desc: t.freeShippingDesc,
-                icon: "M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z",
-              },
-              {
-                title: t.returns,
-                desc: t.returnsDesc,
-                icon: "M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15",
-              },
-              {
-                title: t.checkout,
-                desc: t.checkoutDesc,
-                icon: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z",
-              },
-            ].map((item) => (
-              <div key={item.title} className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center">
-                  <svg
-                    className="w-5 h-5 text-purple-600"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.5}
-                      d={item.icon}
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-zinc-900 text-sm">
-                    {item.title}
-                  </h3>
-                  <p className="text-zinc-500 text-sm mt-0.5">{item.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 py-20">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-600 via-purple-700 to-pink-600 p-10 md:p-16 text-white">
-          <div className="relative z-10 max-w-xl">
-            <h2 className="text-3xl md:text-4xl font-bold leading-tight mb-4">
-              {t.ctaTitle}
-            </h2>
-            <p className="text-purple-100/80 mb-8 text-lg leading-relaxed">
-              {t.ctaDesc}
-            </p>
-            <form className="flex flex-col sm:flex-row gap-3 max-w-md">
-              <input
-                type="email"
-                placeholder={t.ctaPlaceholder}
-                className="flex-1 rounded-full px-5 py-3 text-sm text-zinc-900 bg-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-white/50"
-              />
-              <button
-                type="submit"
-                className="rounded-full bg-black text-white px-6 py-3 text-sm font-semibold hover:bg-zinc-800 transition-all whitespace-nowrap"
-              >
-                {t.ctaButton}
-              </button>
-            </form>
-          </div>
-          <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
-          <div className="absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-white/5 blur-xl pointer-events-none"></div>
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }
